@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {pilotEnabled,previewHostname,previewProductMatches,normalizeBrand,pilotProducts,PLATFORM_FEE_BPS,paletteFor,themeInk,THEME_PRESETS} from "../src/lib/storefront-pilot/settings.mjs";
+import {pilotEnabled,previewHostname,previewProductMatches,normalizeBrand,pilotProducts,PLATFORM_FEE_BPS,paletteFor,themeInk,THEME_PRESETS,isPilotChromeRoute,pilotStoreUrl,matchingPilotLogo} from "../src/lib/storefront-pilot/settings.mjs";
 
 test("preview is opt-in and can never switch the Apex production host",()=>{
  const env={APEX_SHARED_STOREFRONT_PILOT:"true"};
@@ -52,5 +52,26 @@ test("each theme role automatically gets accessible black or white text",()=>{
   const luminance=n[0]*.2126+n[1]*.7152+n[2]*.0722;
   const ratio=themeInk(color)==="#000000"?(luminance+.05)/.05:1.05/(luminance+.05);
   assert.ok(ratio>=4.5);
+ }
+});
+
+test("pilot chrome is isolated from the production layout, sign-in and asset paths",()=>{
+ assert.equal(isPilotChromeRoute("/storefront-pilot",true),true);
+ assert.equal(isPilotChromeRoute("/storefront-pilot/",true),true);
+ assert.equal(isPilotChromeRoute("/storefront-pilot",pilotEnabled({VERCEL_ENV:"production",APEX_SHARED_STOREFRONT_PILOT:"true"})),false);
+ for(const path of ["/","/supplier","/supplier/sign-in","/storefront-pilot/ridge-and-trail-logo.png"]){
+  assert.equal(isPilotChromeRoute(path,true),false);
+ }
+});
+test("pilot sign-in returns to the selected store without accepting external redirects",()=>{
+ assert.equal(pilotStoreUrl("Ridge-and-Trail.TEST"),"/storefront-pilot?store=ridge-and-trail.test");
+ for(const input of ["//example.org","https://example.org","ridge.test?to=//example.org","/supplier",undefined]){
+  assert.equal(pilotStoreUrl(input),"/storefront-pilot");
+ }
+});
+test("only saved raster logo data can be rendered in the header",()=>{
+ assert.equal(matchingPilotLogo("data:image/png;base64,AAAA"),"data:image/png;base64,AAAA");
+ for(const logo of ["https://example.org/mark.png","javascript:alert(1)","data:image/svg+xml;base64,AAAA",null]){
+  assert.equal(matchingPilotLogo(logo),null);
  }
 });

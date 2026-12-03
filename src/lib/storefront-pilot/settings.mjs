@@ -4,6 +4,17 @@ export const PLATFORM_FEE_BPS=1000;
 export function pilotEnabled(env=process.env){
  return env.APEX_SHARED_STOREFRONT_PILOT==="true" && env.VERCEL_ENV!=="production";
 }
+export const PILOT_PATH="/storefront-pilot";
+export function isPilotChromeRoute(pathname,enabled){
+ return enabled===true && (pathname===PILOT_PATH||pathname===PILOT_PATH+"/");
+}
+export function pilotStoreUrl(input){
+ const host=previewHostname(input);
+ return PILOT_PATH+(host?"?store="+encodeURIComponent(host):"");
+}
+export function matchingPilotLogo(value){
+ return typeof value==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)?value:null;
+}
 export function previewHostname(input){
  if(typeof input!=="string")return null;
  const host=input.trim().toLowerCase().replace(/\.$/,"");

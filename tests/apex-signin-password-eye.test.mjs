@@ -26,7 +26,7 @@ test("all Apex sign-in forms share the same inline password visibility toggle",(
  assert.match(styles,/width:48px;height:48px/);
  for(const [path,id,action] of [
   ["src/app/account/sign-in/page.tsx","account-password","signInAccount"],
-  ["src/app/supplier/sign-in/page.tsx","supplier-password","signInSupplier"],
+  ["src/app/supplier/sign-in/sign-in-form.tsx","supplier-password","signInSupplier"],
   ["src/app/admin/sign-in/page.tsx","admin-password","signInAdmin"],
  ]){
   const page=read(path);

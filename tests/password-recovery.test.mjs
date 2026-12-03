@@ -21,7 +21,7 @@ test("password recovery validates bounded email, token and password inputs",()=>
 });
 test("login pages surface recovery independently of single-email signup pilot",()=>{
  const account=read("src/app/account/sign-in/page.tsx");
- const supplier=read("src/app/supplier/sign-in/page.tsx");
+ const supplier=read("src/app/supplier/sign-in/sign-in-form.tsx");
  const profile=read("src/app/account/profile/form.tsx");
  for(const s of [account,supplier,profile])
   assert.match(s,/href="\/account\/forgot-password"/);

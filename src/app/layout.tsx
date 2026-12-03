@@ -5,7 +5,9 @@ import { isVerifiedPlatformAdmin } from "@/lib/auth/admin-access";
 import { AccountMenu } from "./account-menu";
 import { ApexAssistant } from "./apex-assistant";
 import { StorefrontNoticeRotator } from "./storefront-notice-rotator";
-import {CustomerCartProvider,CustomerCartLink} from "./cart/cart-provider";
+import {CustomerCartLink} from "./cart/cart-provider";
+import {ApexShell} from "./apex-shell";
+import {pilotEnabled} from "@/lib/storefront-pilot/settings.mjs";
 import "./cart/customer-cart.css";
 import "./globals.css";
 
@@ -27,7 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body>
-        <CustomerCartProvider>
+        <ApexShell pilotOn={pilotEnabled()} header={<>
         <header className="site-header">
           <div className="container header-inner">
             <Link href="/" className="brand apex-logo-link" aria-label="Apex Anabolics home"><img src="/apex-logo.png" alt="Apex Anabolics" width="210" height="50" /></Link>
@@ -39,7 +41,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
         </header>
         <StorefrontNoticeRotator notices={notices&&!notices.error?notices.data:[]}/>
-        {children}
+        </>} footer={<>
         <footer className="site-footer">
           <div className="container footer-inner">
             <span>APEX ANABOLICS</span>
@@ -47,7 +49,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </div>
         </footer>
         <ApexAssistant supplierCanManage={supplierCanManage} adminCanManage={admin}/>
-        </CustomerCartProvider>
+        </>}>{children}</ApexShell>
       </body>
     </html>
   );

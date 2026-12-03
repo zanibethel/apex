@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {pilotIdentity} from "@/lib/storefront-pilot/server";
-import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,themeInk} from "@/lib/storefront-pilot/settings.mjs";
+import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,themeInk,pilotStoreUrl,matchingPilotLogo} from "@/lib/storefront-pilot/settings.mjs";
 import {savePilotBrand,uploadPilotProducts} from "./actions";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Hosted store pilot",robots:{index:false,follow:false}};
 import {PilotCatalog} from "./pilot-catalog";
 import {ThemeControls} from "./theme-controls";
+import {PilotMenu} from "./pilot-menu";
 import styles from "./theme.module.css";
 
 export default async function StorefrontPilot({searchParams}:{searchParams:Promise<{store?:string;result?:string}>}){
@@ -17,7 +18,7 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
  const q=await searchParams,client=await pilotIdentity();
  if(!client)return <main className="container supplier-shell">
   <h1>Hosted store pilot</h1><p>Sign in with an approved Apex supplier account.</p>
-  <Link className="button primary" href="/supplier/sign-in">Supplier sign-in</Link>
+  <Link className="button primary" href={{pathname:"/supplier/sign-in",query:{pilotStore:previewHostname(q.store)??""}}}>Supplier sign-in</Link>
  </main>;
  const {data:stores,error}=await client.from("pilot_storefronts")
   .select("id,preview_hostname,name,tagline,accent,secondary,background,surface,logo,requested_domain").order("name").limit(30);
@@ -34,21 +35,32 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
   .select("role").eq("supplier_id",members.data.supplier_id).maybeSingle():{data:null};
  const owner=membership?.role==="owner";
  const palette=paletteFor(store);
+ const logo=matchingPilotLogo(store.logo);
  const theme={
   "--pilot-bg":palette.background,"--pilot-bg-ink":themeInk(palette.background),
   "--pilot-surface":palette.surface,"--pilot-surface-ink":themeInk(palette.surface),
   "--pilot-accent":palette.accent,"--pilot-accent-ink":themeInk(palette.accent),
   "--pilot-secondary":palette.secondary,"--pilot-secondary-ink":themeInk(palette.secondary),
  } as CSSProperties;
- return <main className="container supplier-shell">
-  <p className="eyebrow">HOSTED STOREFRONT · PRIVATE PILOT</p>
+ return <div className={styles.pilotShell} style={theme}>
+  <header className={styles.pilotHeader}>
+   <div className={"container "+styles.headerInner}>
+    <Link className={styles.pilotBrand} href={pilotStoreUrl(store.preview_hostname)} aria-label={store.name+" store setup"}>
+     {logo?<Image unoptimized src={logo} width={192} height={96} alt={store.name} priority/>:<span>{store.name}</span>}
+    </Link>
+    <span className={styles.pilotBadge}>Private preview</span>
+    <PilotMenu owner={owner}/>
+   </div>
+  </header>
+  <main className={"container "+styles.workspace}>
+  <p className={styles.pilotLabel}>HOSTED STOREFRONT · PRIVATE PILOT</p>
   <h1>Store setup</h1>
   <p className="notice">Private routing test for {store.preview_hostname}. Apex’s public domain is unchanged.</p>
   {stores.length>1&&<nav className="actions" aria-label="Your assigned stores">{stores.map(s=>
    <a key={s.preview_hostname} href={"?store="+encodeURIComponent(s.preview_hostname)} className="button secondary" aria-current={s.preview_hostname===store.preview_hostname?"page":undefined}>{s.name}</a>)}</nav>}
   {q.result&&<p role="status">{String(q.result).slice(0,180)}</p>}
-  <div className="feature-grid">
-   <section className="supplier-panel"><h2>Branding</h2>
+  <div className={styles.setupGrid}>
+   <section className={styles.panel} id="branding" tabIndex={-1}><h2>Branding</h2>
     {owner?<form className="supplier-form" action={savePilotBrand}>
      <input type="hidden" name="store" value={store.preview_hostname}/>
      <label>Store name<input name="name" required minLength={2} maxLength={60} defaultValue={store.name}/></label>
@@ -61,7 +73,7 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
      <button className="button primary">Save branding</button>
     </form>:<p>Only the store owner can change its branding.</p>}
    </section>
-   <section className="supplier-panel"><h2>Products</h2>
+   <section className={styles.panel} id="products" tabIndex={-1}><h2>Products</h2>
     <a download="pilot-products.csv" href={"data:text/csv;charset=utf-8,"+encodeURIComponent("sku,title,price,description\nDEMO-BOTTLE,Trail Water Bottle,24.00,Fictional sample item\n")}>Download the sample CSV</a>
     <form className="supplier-form" action={uploadPilotProducts}>
      <input type="hidden" name="store" value={store.preview_hostname}/>
@@ -72,15 +84,18 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
     <p className="notice">Platform share: {PLATFORM_FEE_BPS/100}% (policy only; no payments in this pilot).</p>
    </section>
   </div>
-  <section className={styles.preview} aria-label="Private storefront preview" style={theme}>
+  <section className={styles.preview} id="storefront-preview" tabIndex={-1} aria-label="Private storefront preview">
    <header className={styles.hero}>
    <p>PRIVATE STOREFRONT PREVIEW</p>
-   {store.logo&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(store.logo)&&
-    <Image unoptimized src={store.logo} width={256} height={128} alt={store.name+" logo"} style={{objectFit:"contain"}}/>}
+
    <h2>{store.name}</h2>{store.tagline&&<p>{store.tagline}</p>}
    </header>
    {products.error?<p>Products could not be loaded safely.</p>:
     <PilotCatalog key={store.id} products={(products.data??[]).map(p=>({...p,price_cents:Number(p.price_cents)}))}/>}
   </section>
- </main>;
+ </main>
+ <footer className={styles.pilotFooter}><div className="container">
+  <span>{store.name}</span><span>Private pilot · Checkout disabled</span>
+ </div></footer>
+ </div>;
 }
