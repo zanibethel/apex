@@ -1,0 +1,9 @@
+# Apex hosted-store pilot
+This is an opt-in experiment, not an Apex production migration. Use a **separate, disposable Supabase project** and a preview deployment without the existing Apex Supabase configuration. No pilot data flows to normal Apex dashboards, inventory, payment tools, or public catalog.
+
+1. Apply only `hosted_storefront.sql` in that sandbox. Create two confirmed sandbox user identities and provision an owner assignment to each of two fictional pilot storefronts (e.g. Ridge & Trail and Harbor Notes). Use the fixture in `verify_hosted_storefront.sql` as a schema example only; do not run the fake auth inserts against hosted Supabase.
+2. Set server-only `APEX_PILOT_SUPABASE_URL`, `APEX_PILOT_SUPABASE_PUBLISHABLE_KEY` and `APEX_STOREFRONT_PILOT=true` for the preview. Do not set `NEXT_PUBLIC_SUPABASE_URL` for that preview. The pilot rejects Apex's live project, privileged keys and production deployment mode.
+3. Navigate to `/storefront-pilot`. Sign in as the first owner, change the logo and theme, upload the sample CSV, and check the private preview. In a private browser session sign in as the second owner, verify the first tenant is invisible, and import the same SKU independently. Neither account can assign itself to another store. The platform share is read-only policy (10%); no order, invoice or payout is possible.
+4. Next gate: connect domain ownership verification before host routing, then integrate the existing product management and chat behind the same tenant context. Do not open public commerce or connect BTCPay until a separate two-store test payment and reconciliation milestone.
+
+The pilot uses the existing Apex CSV parser but deliberately stores only isolated preview rows. Requested domains are saved as preferences, not connected. Approved identities and roles are provisioned outside the storefront. Rows uploaded into the pilot are never published to Apex.
