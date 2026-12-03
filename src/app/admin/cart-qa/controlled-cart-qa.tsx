@@ -15,7 +15,7 @@ const money=(cents:number)=>new Intl.NumberFormat("en-US",{
  style:"currency",currency:"USD",
 }).format(cents/100);
 
-export function ControlledCartQa(){
+export function ControlledCartQa({guest=false}:{guest?:boolean}){
  const [quantity,setQuantity]=useState(0);
  const [enteredCode,setEnteredCode]=useState("");
  const [code,setCode]=useState("");
@@ -27,11 +27,14 @@ export function ControlledCartQa(){
  useEffect(()=>{
   if(quantity===0)return;
   const controller=new AbortController();
-  fetch("/api/admin/cart-qa/quote",{
+  const request=guest?fetch("/api/guest-cart-test/quote?"+new URLSearchParams({quantity:String(quantity),code}),{
+   credentials:"omit",cache:"no-store",signal:controller.signal,
+  }):fetch("/api/admin/cart-qa/quote",{
    method:"POST",credentials:"same-origin",cache:"no-store",signal:controller.signal,
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({items:[{product_id:PRODUCT_ID,quantity}],code,boxSize:"auto"}),
-  }).then(async res=>{
+  });
+  request.then(async res=>{
    const parsed:Review=await res.json();
    if(!controller.signal.aborted)setResponse({key,review:parsed});
   }).catch(()=>{
@@ -40,7 +43,7 @@ export function ControlledCartQa(){
    }});
   });
   return ()=>controller.abort();
- },[key,quantity,code]);
+ },[key,quantity,code,guest]);
  const line=review?.ok?review.items?.[0]:null;
  const inStock=line?.availability==="in_stock";
  const applyCode=(event:FormEvent<HTMLFormElement>)=>{
@@ -108,7 +111,7 @@ export function ControlledCartQa(){
     {codeError&&<p id="qa-discount-error" role="alert" className="apex-cart-qa-warning">
      {codeError}</p>}
     {code&&<div className="apex-cart-qa-applied">
-     <span>Applied code: <strong>{code}</strong></span>
+     <span>{review?.ok?"Applied code":review?"Code not applied":"Checking code"}: <strong>{code}</strong></span>
      <button type="button" className="button secondary" onClick={removeCode}>Remove code</button>
     </div>}
    </form>

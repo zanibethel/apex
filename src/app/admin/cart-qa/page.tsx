@@ -24,7 +24,7 @@ export default async function ControlledCartQaPage(){
    and checkout, BTCPay invoices and shipping stay disabled.</p>
   <ControlledCartQa/>
   <div className="actions" style={{marginTop:22}}>
-   <Link href="/cart" className="button secondary">Customer cart (real Sold Out products)</Link>
+   <Link href="/guest-cart-test" className="button secondary">Open guest cart test</Link>
    <Link href="/admin/checkout-integration" className="button secondary">Checkout integration status</Link>
   </div>
  </main>;
