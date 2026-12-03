@@ -1,15 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {pilotConfig,normalizeBrand,pilotProducts,PLATFORM_FEE_BPS} from "../src/lib/storefront-pilot/settings.mjs";
+import {pilotEnabled,previewHostname,previewProductMatches,normalizeBrand,pilotProducts,PLATFORM_FEE_BPS} from "../src/lib/storefront-pilot/settings.mjs";
 
-test("pilot cannot target the live Apex project or Vercel production",()=>{
- const env={APEX_STOREFRONT_PILOT:"true",APEX_PILOT_SUPABASE_URL:"https://abcdefghijklmnopqrst.supabase.co",APEX_PILOT_SUPABASE_PUBLISHABLE_KEY:"sb_publishable_fixture"};
- assert.ok(pilotConfig(env));
- assert.equal(pilotConfig({...env,VERCEL_ENV:"production"}),null);
- assert.equal(pilotConfig({...env,NEXT_PUBLIC_SUPABASE_URL:env.APEX_PILOT_SUPABASE_URL}),null);
- assert.equal(pilotConfig({...env,APEX_PILOT_SUPABASE_URL:"https://fhqpkpztercadcxspdkg.supabase.co"}),null);
- assert.equal(pilotConfig({...env,APEX_PILOT_SUPABASE_PUBLISHABLE_KEY:"sb_secret_fixture"}),null);
- assert.equal(pilotConfig({...env,APEX_STOREFRONT_PILOT:"false"}),null);
+test("preview is opt-in and can never switch the Apex production host",()=>{
+ const env={APEX_SHARED_STOREFRONT_PILOT:"true"};
+ assert.equal(pilotEnabled(env),true);
+ assert.equal(pilotEnabled({...env,VERCEL_ENV:"production"}),false);
+ assert.equal(pilotEnabled({}),false);
+ assert.equal(previewHostname(" Ridge-And-Trail.TEST. "),"ridge-and-trail.test");
+ for(const host of ["apexanabolics.co","www.apexanabolics.co","ridge.test:443","https://ridge.test","ridge.test/abc","evil.ridge.test"])
+  assert.equal(previewHostname(host),null);
+});
+test("product finder filters only the supplied store catalog",()=>{
+ const ridge=[{title:"Bottle",description:"Trail gear"}], harbor=[{title:"Notebook",description:"Stationery"}];
+ assert.deepEqual(previewProductMatches(ridge,"notebook"),[]);
+ assert.deepEqual(previewProductMatches(harbor,"notebook"),harbor);
 });
 test("brand setup accepts a domain request and rejects Apex and non-color CSS input",()=>{
  const draft={name:"  Trail Goods  ",tagline:"Fictional test",accent:"#276752",requested_domain:"Shop.Example.com"};

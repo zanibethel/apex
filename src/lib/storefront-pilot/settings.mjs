@@ -1,13 +1,17 @@
 import {parseProductCsv} from "../catalog/product-csv.mjs";
 
 export const PLATFORM_FEE_BPS=1000;
-const APEX_PROJECT="fhqpkpztercadcxspdkg";
-
-export function pilotConfig(env=process.env){
- if(env.APEX_STOREFRONT_PILOT!=="true"||env.VERCEL_ENV==="production"||env.NEXT_PUBLIC_SUPABASE_URL)return null;
- const url=env.APEX_PILOT_SUPABASE_URL??"", key=env.APEX_PILOT_SUPABASE_PUBLISHABLE_KEY??"";
- if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(url)||url.includes(APEX_PROJECT)||!key.startsWith("sb_publishable_"))return null;
- return {url,key};
+export function pilotEnabled(env=process.env){
+ return env.APEX_SHARED_STOREFRONT_PILOT==="true" && env.VERCEL_ENV!=="production";
+}
+export function previewHostname(input){
+ if(typeof input!=="string")return null;
+ const host=input.trim().toLowerCase().replace(/\.$/,"");
+ return /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.test$/.test(host)?host:null;
+}
+export function previewProductMatches(products, search){
+ const term=typeof search==="string"?search.toLowerCase().trim().slice(0,60):"";
+ return !term?products:products.filter(p=>(p.title+" "+p.description).toLowerCase().includes(term));
 }
 
 export function normalizeBrand(input){

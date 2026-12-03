@@ -1,34 +1,17 @@
 "use server";
 
 import {redirect} from "next/navigation";
-import {pilotClient,pilotIdentity} from "@/lib/storefront-pilot/server";
-import {normalizeBrand,pilotProducts} from "@/lib/storefront-pilot/settings.mjs";
+import {pilotIdentity} from "@/lib/storefront-pilot/server";
+import {normalizeBrand,pilotProducts,previewHostname} from "@/lib/storefront-pilot/settings.mjs";
 
 const home="/storefront-pilot";
 const to=(slug:string,message:string)=>redirect(home+"?store="+encodeURIComponent(slug)+"&result="+encodeURIComponent(message));
 const value=(data:FormData,key:string)=>String(data.get(key)??"");
 
-export async function signInPilot(data:FormData){
- const client=await pilotClient();
- if(!client)redirect("/");
- const email=value(data,"email"),password=value(data,"password");
- if(email.length>254||password.length>256)to("","Sign-in failed.");
- const {error}=await client.auth.signInWithPassword({email,password});
- if(error)to("","Sign-in failed. Use your invited sandbox account.");
- redirect(home);
-}
-
-export async function signOutPilot(){
- const client=await pilotClient();
- if(client)await client.auth.signOut({scope:"local"});
- redirect(home);
-}
-
-async function scopedStore(slug:string){
- const client=await pilotIdentity();
- if(!client||!/^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/.test(slug))to("","Store unavailable.");
- if(!client)return null;
- const {data,error}=await client.from("pilot_storefronts").select("id").eq("slug",slug).maybeSingle();
+async function scopedStore(input:string){
+ const host=previewHostname(input),client=await pilotIdentity();
+ if(!client||!host)return null;
+ const {data,error}=await client.from("pilot_storefronts").select("id").eq("preview_hostname",host).maybeSingle();
  return !error&&data?{client,id:data.id as string}:null;
 }
 
