@@ -341,8 +341,8 @@ export function ChatOperationsTools({mode,initialMessage="",isAdmin=false}:{
      <label>Type <select value={discount.kind} onChange={e=>{setDiscount({...discount,kind:e.target.value});setReview(null);}}>
       <option value="percentage">Percent off</option><option value="fixed">Dollars off</option>
       <option value="free_shipping">Free shipping</option></select></label>
-     {discount.kind!=="free_shipping"&&<label>Value <input required type="number"
-      min="0.01" max={discount.kind==="percentage"?95:9999999.99}
+     {discount.kind!=="free_shipping"&&<label>{discount.kind==="percentage"?"Percent off (1–95, whole number)":"Amount off ($)"} <input required type="number"
+      min={discount.kind==="percentage"?1:0.01} max={discount.kind==="percentage"?95:9999999.99}
       step={discount.kind==="percentage"?"1":"0.01"} value={discount.value}
       onChange={e=>{setDiscount({...discount,value:e.target.value});setReview(null);}}/></label>}
      <label>Minimum subtotal ($) <input required type="number" min={0} step=".01"
