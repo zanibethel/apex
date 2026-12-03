@@ -1,13 +1,16 @@
+import type {CSSProperties} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {pilotIdentity} from "@/lib/storefront-pilot/server";
-import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname} from "@/lib/storefront-pilot/settings.mjs";
+import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,themeInk} from "@/lib/storefront-pilot/settings.mjs";
 import {savePilotBrand,uploadPilotProducts} from "./actions";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Hosted store pilot",robots:{index:false,follow:false}};
 import {PilotCatalog} from "./pilot-catalog";
+import {ThemeControls} from "./theme-controls";
+import styles from "./theme.module.css";
 
 export default async function StorefrontPilot({searchParams}:{searchParams:Promise<{store?:string;result?:string}>}){
  if(!pilotEnabled())notFound();
@@ -17,7 +20,7 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
   <Link className="button primary" href="/supplier/sign-in">Supplier sign-in</Link>
  </main>;
  const {data:stores,error}=await client.from("pilot_storefronts")
-  .select("id,preview_hostname,name,tagline,accent,logo,requested_domain").order("name").limit(30);
+  .select("id,preview_hostname,name,tagline,accent,secondary,background,surface,logo,requested_domain").order("name").limit(30);
  if(error||!stores?.length)return <main className="container supplier-shell">
   <h1>No pilot store available</h1><p>Ask the sandbox administrator for an invitation.</p>
  </main>;
@@ -30,7 +33,13 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
  const {data:membership}=members.data?await client.from("supplier_memberships")
   .select("role").eq("supplier_id",members.data.supplier_id).maybeSingle():{data:null};
  const owner=membership?.role==="owner";
- const accent=/^#[0-9a-f]{6}$/i.test(store.accent)?store.accent:"#276752";
+ const palette=paletteFor(store);
+ const theme={
+  "--pilot-bg":palette.background,"--pilot-bg-ink":themeInk(palette.background),
+  "--pilot-surface":palette.surface,"--pilot-surface-ink":themeInk(palette.surface),
+  "--pilot-accent":palette.accent,"--pilot-accent-ink":themeInk(palette.accent),
+  "--pilot-secondary":palette.secondary,"--pilot-secondary-ink":themeInk(palette.secondary),
+ } as CSSProperties;
  return <main className="container supplier-shell">
   <p className="eyebrow">HOSTED STOREFRONT · PRIVATE PILOT</p>
   <h1>Store setup</h1>
@@ -44,8 +53,9 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
      <input type="hidden" name="store" value={store.preview_hostname}/>
      <label>Store name<input name="name" required minLength={2} maxLength={60} defaultValue={store.name}/></label>
      <label>Tagline<input name="tagline" maxLength={160} defaultValue={store.tagline}/></label>
-     <label>Theme color<input type="color" name="accent" defaultValue={accent}/></label>
+     <ThemeControls key={JSON.stringify(palette)} initial={palette}/>
      <label>Logo (PNG, JPEG, WebP, up to 128 KB)<input name="logo" type="file" accept="image/png,image/jpeg,image/webp"/></label>
+     {store.preview_hostname==="ridge-and-trail.test"&&<a download="ridge-and-trail-logo.png" href="/storefront-pilot/ridge-and-trail-logo.png">Download the Ridge &amp; Trail sample logo</a>}
      <label>Requested domain<input name="requested_domain" maxLength={253} placeholder="shop.example.com" defaultValue={store.requested_domain??""}/></label>
      <p className="notice">A domain request does not connect or verify a domain.</p>
      <button className="button primary">Save branding</button>
@@ -62,11 +72,13 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
     <p className="notice">Platform share: {PLATFORM_FEE_BPS/100}% (policy only; no payments in this pilot).</p>
    </section>
   </div>
-  <section className="supplier-panel" aria-label="Private storefront preview" style={{borderTop:"6px solid "+accent,marginTop:24}}>
-   <p className="eyebrow">PRIVATE STOREFRONT PREVIEW</p>
+  <section className={styles.preview} aria-label="Private storefront preview" style={theme}>
+   <header className={styles.hero}>
+   <p>PRIVATE STOREFRONT PREVIEW</p>
    {store.logo&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(store.logo)&&
-    <Image unoptimized src={store.logo} width={100} height={100} alt={store.name+" logo"} style={{objectFit:"contain"}}/>}
+    <Image unoptimized src={store.logo} width={256} height={128} alt={store.name+" logo"} style={{objectFit:"contain"}}/>}
    <h2>{store.name}</h2>{store.tagline&&<p>{store.tagline}</p>}
+   </header>
    {products.error?<p>Products could not be loaded safely.</p>:
     <PilotCatalog key={store.id} products={(products.data??[]).map(p=>({...p,price_cents:Number(p.price_cents)}))}/>}
   </section>

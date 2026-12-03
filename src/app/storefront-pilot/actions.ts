@@ -29,7 +29,7 @@ export async function savePilotBrand(data:FormData){
  const slug=value(data,"store"), store=await scopedStore(slug);
  if(!store)return to("","Store unavailable.");
  const brand=normalizeBrand(Object.fromEntries(data));
- if(!brand)return to(slug,"Check the name, color, and domain.");
+ if(!brand)return to(slug,"Check the name, theme colors, and domain.");
  const file=data.get("logo");
  const logo=file instanceof File&&file.size>0?await logoData(file):undefined;
  if(logo===null)return to(slug,"Use a PNG, JPEG or WebP logo of 128 KB or less.");

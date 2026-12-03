@@ -14,10 +14,31 @@ export function previewProductMatches(products, search){
  return !term?products:products.filter(p=>(p.title+" "+p.description).toLowerCase().includes(term));
 }
 
+export const COLOR_ROLES=[["accent","Primary"],["secondary","Secondary"],["background","Background"],["surface","Product cards"]];
+export const THEME_PRESETS={
+ "Woodland":{accent:"#276752",secondary:"#B45309",background:"#F3F1E7",surface:"#FFFFFF"},
+ "Desert":{accent:"#A33D28",secondary:"#D6A253",background:"#FFF0DC",surface:"#FFFAF3"},
+ "Alpine Night":{accent:"#93DDDB",secondary:"#A5B4FC",background:"#131C2D",surface:"#22324B"}
+};
+const isColor=(color)=>typeof color==="string"&&/^#[0-9a-f]{6}$/i.test(color);
+export function paletteFor(input){
+ const defaults=THEME_PRESETS.Woodland;
+ const pick=(key)=>isColor(input[key])?input[key].toUpperCase():defaults[key];
+ return {accent:pick("accent"),secondary:pick("secondary"),background:pick("background"),surface:pick("surface")};
+}
+export function themeInk(color){
+ const rgb=(isColor(color)?color:"#FFFFFF").slice(1).match(/../g).map(pair=>{
+  const v=Number.parseInt(pair,16)/255;
+  return v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4;
+ });
+ const luminance=0.2126*rgb[0]+0.7152*rgb[1]+0.0722*rgb[2];
+ return luminance>Math.sqrt(0.05*1.05)-0.05?"#000000":"#FFFFFF";
+}
+
 export function normalizeBrand(input){
- const s=Object.fromEntries(["name","tagline","accent","requested_domain"].map(key=>[key,typeof input[key]==="string"?input[key].trim():""]));
+ const s=Object.fromEntries(["name","tagline","accent","secondary","background","surface","requested_domain"].map(key=>[key,typeof input[key]==="string"?input[key].trim():""]));
  const domain=s.requested_domain.toLowerCase();
- if(s.name.length<2||s.name.length>60||s.tagline.length>160||!/^#[0-9a-f]{6}$/i.test(s.accent))return null;
+ if(s.name.length<2||s.name.length>60||s.tagline.length>160||!COLOR_ROLES.every(([key])=>isColor(s[key])))return null;
  if(domain&&(domain.length>253||!/^([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)||
     domain==="apexanabolics.co"||domain.endsWith(".apexanabolics.co")))return null;
  return {...s,requested_domain:domain||null};

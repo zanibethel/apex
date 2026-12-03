@@ -8,3 +8,5 @@ Apex stays on its current domain and codebase. This private, opt-in preview reus
 - The 10% platform share is displayed as a policy only. Real payouts and gross/net fee calculations are not part of this pilot.
 
 `verify_hosted_storefront.sql` is a disposable-only test fixture. Do not run fake Auth inserts in the hosted database.
+
+For four-color themes, apply `hosted_storefront_colors.sql` after the base pilot schema and before deploying its preview. Existing accents stay intact; new roles default to Woodland. Verify an owner can save all four colors only within their own pilot store. In Branding, choose Woodland, Desert, or Alpine Night, or edit any color; then select **Save branding**. The Ridge & Trail sample PNG can be downloaded and uploaded through the logo field.
