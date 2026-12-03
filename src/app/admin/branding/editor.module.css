@@ -1,0 +1,9 @@
+.fieldset { margin: 0; min-width: 0; border: 1px solid #777980; padding: .9rem; border-radius: .6rem; }
+.checkbox { display: flex; gap: .55rem; align-items: center; margin-bottom: .75rem; }
+.checkbox input[type="checkbox"] { width: 1.2rem; min-height: 1.2rem; margin: 0; }
+.fieldset select { min-height: 44px; width: 100%; color: #fff; background: #0c0c0f; border: 1px solid #777980; border-radius: .3rem; padding: .5rem; }
+.swatches { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; margin-block: .8rem; }
+.swatches input[type="color"] { cursor: pointer; padding: .22rem; }
+.sample { padding: .55rem; display: flex; flex-wrap: wrap; gap: .45rem; border-radius: .45rem; }
+.sample span { padding: .3rem .45rem; border: 1px solid currentColor; border-radius: .35rem; text-transform: capitalize; }
+.logo { width: min(12rem,100%); height: 4rem; object-fit: contain; object-position: left; }

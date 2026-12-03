@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {getBranding} from "@/lib/branding/server";
 
 const values = [
   { number: "01", title: "Explore the collection", detail: "Browse the catalog by category and discover the latest product details." },
@@ -6,14 +7,15 @@ const values = [
   { number: "03", title: "One Apex experience", detail: "A streamlined storefront with dedicated account and supplier tools." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const {brand}=await getBranding();
   return <main className="apex-home">
     <section className="apex-brand-hero">
       <div className="container apex-brand-hero-inner">
         <div className="apex-hero-copy">
-          <p className="eyebrow">APEX ANABOLICS / OFFICIAL STORE</p>
+          <p className="eyebrow">{brand.display_name||"APEX ANABOLICS"} / OFFICIAL STORE</p>
           <h1>ELEVATE<br />RESEARCH.<br /><span>RAISE THE STANDARD.</span></h1>
-          <p className="lead">Precision-focused discovery. Explore the Apex catalog, find product details, and check availability in a streamlined shopping experience.</p>
+          <p className="lead">{brand.tagline||"Precision-focused discovery. Explore the Apex catalog, find product details, and check availability in a streamlined shopping experience."}</p>
           <div className="actions">
             <Link className="button primary" href="/catalog">Browse the catalog <span aria-hidden="true">→</span></Link>
             <Link className="button secondary" href="/#approach">Why Apex</Link>
