@@ -13,7 +13,7 @@ export function GET(request:NextRequest){
   return NextResponse.json({ok:false,reason:"Invalid guest test cart",canPlaceOrder:false,canPay:false},{status:400,headers:HEADERS});
  }
  const review=buildControlledCartQaReview({items:[{product_id:QA_PRODUCT_ID,quantity:Number(quantity)}],code});
- return NextResponse.json({...review,synthetic:true,availableUnits:QA_AVAILABLE_UNITS},{
+ return NextResponse.json({...review,synthetic:true,availableUnits:QA_AVAILABLE_UNITS,canPlaceOrder:false,canPay:false},{
   status:review.ok?200:409,headers:HEADERS,
  });
 }
