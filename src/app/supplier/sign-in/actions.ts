@@ -1,5 +1,6 @@
 "use server";
 import { redirect } from "next/navigation";
+import {pilotEnabled,pilotStoreUrl} from "@/lib/storefront-pilot/settings.mjs";
 import { createSupplierServerClient } from "@/lib/supabase/server";
 
 export type SignInState = { error: string };
@@ -29,5 +30,6 @@ export async function signInSupplier(_previous: SignInState, formData: FormData)
     await client.auth.signOut();
     return { error: "This account has not been assigned to a supplier." };
   }
+  if(pilotEnabled()&&typeof formData.get("pilotStore")==="string")redirect(pilotStoreUrl(formData.get("pilotStore")));
   redirect("/supplier");
 }

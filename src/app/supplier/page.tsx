@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupplierServerClient } from "@/lib/supabase/server";
 import { signOutSupplier } from "./actions";
+import {pilotEnabled,pilotStoreUrl} from "@/lib/storefront-pilot/settings.mjs";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Shared Supplier Workspace | Apex", robots: { index: false, follow: false } };
@@ -39,14 +40,18 @@ export default async function SupplierWorkspace() {
     .limit(20);
   const storeIds = stores?.map(store => store.id) ?? [];
 
-  const summary = storeIds.length ? await Promise.all([
+  const pilotQuery=pilotEnabled()&&storeIds.length
+    ?client.from("pilot_storefronts").select("id,preview_hostname").in("id",storeIds)
+    :null;
+  const [summary,pilots]=await Promise.all([storeIds.length ? Promise.all([
     client.from("products").select("id", { count: "exact", head: true }).in("store_id", storeIds),
     client.from("categories").select("id", { count: "exact", head: true }).in("store_id", storeIds),
     client.from("inventory_items").select("product_id", { count: "exact", head: true }).in("store_id", storeIds),
     client.from("supplier_import_candidates").select("id", { count: "exact", head: true }).in("store_id", storeIds),
     client.from("supplier_sales_history").select("id", { count: "exact", head: true }).in("store_id", storeIds),
     client.from("supplier_wallet_requests").select("id", { count: "exact", head: true }).in("store_id", storeIds),
-  ]) : null;
+  ]) : null,pilotQuery]);
+  const pilotHosts=new Map((pilots?.data??[]).map(pilot=>[pilot.id,pilot.preview_hostname]));
 
   const metrics = [
     { label: "Imported variants to review", value: !summary || summary[3].error ? "—" : String(summary[3].count ?? 0), href: "/supplier/imports" },
@@ -75,6 +80,7 @@ export default async function SupplierWorkspace() {
             <div>
               <strong>{store.display_name}</strong>
               <p className="notice">Your role: {roleFor.get(store.supplier_id) ?? "Member"}</p>
+              {pilotHosts.has(store.id)&&<Link href={pilotStoreUrl(pilotHosts.get(store.id))} className="button secondary">Open private storefront setup</Link>}
             </div>
             <span>{store.is_public ? "Public" : "Catalog workspace"}</span>
           </li>)}

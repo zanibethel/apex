@@ -129,7 +129,8 @@ test("public cart code exposes no private credentials or order creation",()=>{
  assert.match(migration,/can_place_order',false/);
  assert.match(migration,/revoke all on function public.get_public_cart_quote_source/);
  assert.doesNotMatch(migration,/update public\.products|update public\.stores|\\bcreate\\s+invoice\\b|insert into apex_internal/);
- assert.match(layout,/CustomerCartProvider/);
+ assert.match(layout,/<ApexShell/);
+ assert.match(readFileSync(new URL("../src/app/apex-shell.tsx",import.meta.url),"utf8"),/CustomerCartProvider/);
  assert.match(shelf,/SaveCatalogItem/);
  assert.match(page,/checkout" disabled|apex-customer-checkout" disabled/);
  assert.match(workflow,/public-cart-quote-source.sql/);

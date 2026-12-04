@@ -1,0 +1,57 @@
+.controls { min-width: 0; border: 1px solid #787878; border-radius: .75rem; padding: .75rem; margin: 0; }
+.controls legend { padding-inline: .25rem; }
+.swatches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-block: .75rem; }
+.swatches input[type="color"] { min-height: 44px; padding: .2rem; width: 100%; cursor: pointer; }
+.sample { display: flex; flex-wrap: wrap; gap: .45rem; padding: .65rem; border-radius: .5rem; }
+.sample span { border-radius: .4rem; padding: .3rem .45rem; font-size: .85rem; border: 1px solid currentColor; }
+.preview {
+ margin-top: 1.5rem;
+ background: var(--pilot-bg);
+ color: var(--pilot-bg-ink);
+ border-top: .4rem solid var(--pilot-accent);
+ border-radius: .8rem;
+ padding: clamp(1rem, 3vw, 2rem);
+}
+.hero { background: var(--pilot-accent); color: var(--pilot-accent-ink); padding: 1rem; border-radius: .65rem; margin-bottom: 1rem; }
+.hero h2, .hero p { color: inherit; }
+.hero img { width: min(16rem, 100%); height: auto; margin-bottom: .25rem; }
+.preview input { background: var(--pilot-surface); color: var(--pilot-surface-ink); border: 1px solid currentColor; padding: .6rem; width: 100%; }
+.preview article { background: var(--pilot-surface); color: var(--pilot-surface-ink); border: 1px solid currentColor; }
+.preview article h3, .preview article p, .preview article strong { color: inherit; }
+.preview button { background: var(--pilot-secondary); color: var(--pilot-secondary-ink); border: 1px solid currentColor; }
+.preview button:hover { background: var(--pilot-secondary); color: var(--pilot-secondary-ink); text-decoration: underline; }
+.preview :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.controls select { display: block; width: 100%; min-height: 44px; margin-top: .25rem; padding: .45rem; font: inherit; color: #fff; background: #0c0c0f; border: 1px solid #666b76; border-radius: .3rem; }
+.preview p { color: inherit; }
+.pilotShell { min-height: 100dvh; background: var(--pilot-bg); color: var(--pilot-bg-ink); }
+.pilotHeader { position: sticky; inset-block-start: 0; z-index: 10; background: var(--pilot-accent); color: var(--pilot-accent-ink); }
+.headerInner { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 4.75rem; padding-block: .3rem; }
+.pilotBrand { display: inline-flex; align-items: center; min-width: 0; max-width: 60%; color: inherit; font-weight: 800; font-size: clamp(1rem, 3.8vw, 1.35rem); overflow-wrap: anywhere; }
+.pilotBrand img { display: block; width: auto; max-width: 100%; height: auto; max-height: 4rem; object-fit: contain; }
+.pilotBadge { margin-inline-start: auto; font-size: .72rem; font-weight: 800; line-height: 1.1; text-align: center; border: 1px solid currentColor; border-radius: 999px; padding: .4rem .55rem; }
+.pilotNav { position: relative; }
+.menuToggle { width: 44px; height: 44px; display: grid; place-items: center; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .5rem; cursor: pointer; }
+.menuLinks { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + .5rem); z-index: 1; min-width: min(13rem, 70vw); padding: .3rem; background: var(--pilot-surface); color: var(--pilot-surface-ink); border: 1px solid currentColor; border-radius: .6rem; }
+.menuLinks a { display: flex; align-items: center; min-height: 44px; padding: .5rem .65rem; color: inherit; }
+.menuLinks a:hover { text-decoration: underline; }
+.workspace { padding-block: clamp(1.5rem, 5vw, 3rem); }
+.pilotLabel { letter-spacing: .1em; font-size: .8rem; font-weight: 800; }
+.setupGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-top: 1.25rem; align-items: start; }
+@media (max-width: 720px) { .setupGrid { grid-template-columns: minmax(0,1fr); } }
+.panel { background: var(--pilot-surface); color: var(--pilot-surface-ink); border: 1px solid currentColor; border-radius: .8rem; padding: clamp(1rem, 3vw, 1.6rem); }
+.panel,.preview { scroll-margin-top: 5.5rem; }
+.pilotShell .workspace :is(h1,h2,h3,p,label,a) { color: inherit; }
+.pilotShell .panel a { text-decoration: underline; }
+.panel form .controls { border-color: currentColor; }
+.pilotShell .workspace form input, .pilotShell .workspace form select { color: var(--pilot-surface-ink); background: var(--pilot-surface); border: 1px solid currentColor; min-width: 0; }
+.pilotShell .workspace button { background: var(--pilot-secondary); color: var(--pilot-secondary-ink); border: 1px solid currentColor; }
+.pilotShell .workspace button:hover { background: var(--pilot-secondary); color: var(--pilot-secondary-ink); text-decoration: underline; }
+.pilotShell :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.pilotFooter { border-top: 1px solid currentColor; padding-block: 1rem; }
+.pilotFooter > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.hero h1 { color: inherit; }
+
+.publication { margin-top: 1.25rem; }
+.publishChoice { display: flex; gap: .55rem; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.publishChoice input { width: 1.15rem; height: 1.15rem; flex: none; }
+.publication button:disabled { opacity: .6; cursor: not-allowed; }
