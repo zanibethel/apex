@@ -3,7 +3,7 @@
 import {useEffect,useRef,useState} from "react";
 import styles from "./theme.module.css";
 
-export function PilotMenu({owner}:{owner:boolean}){
+export function PilotMenu({owner,publishing=false}:{owner:boolean;publishing?:boolean}){
  const [open,setOpen]=useState(false);
  const nav=useRef<HTMLElement>(null);
  const trigger=useRef<HTMLButtonElement>(null);
@@ -32,6 +32,7 @@ export function PilotMenu({owner}:{owner:boolean}){
   <div id="pilot-menu-links" hidden={!open} className={styles.menuLinks}>
    {owner&&<a href="#branding" onClick={()=>setOpen(false)}>Branding</a>}
    <a href="#products" onClick={()=>setOpen(false)}>Manage products</a>
+   {publishing&&<a href="#publishing" onClick={()=>setOpen(false)}>Guest publishing</a>}
    <a href="#storefront-preview" onClick={()=>setOpen(false)}>Storefront preview</a>
   </div>
  </nav>;

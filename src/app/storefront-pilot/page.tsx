@@ -4,7 +4,8 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {pilotIdentity} from "@/lib/storefront-pilot/server";
 import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,pilotTheme,pilotStoreUrl,matchingPilotLogo,pilotGuestPath} from "@/lib/storefront-pilot/settings.mjs";
-import {savePilotBrand,uploadPilotProducts} from "./actions";
+import {publicationToken,RIDGE_STORE_ID,sanitizePublication,MAX_PUBLISHED_PRODUCTS} from "@/lib/storefront-pilot/publication.mjs";
+import {savePilotBrand,uploadPilotProducts,changePilotPublication} from "./actions";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Hosted store pilot",robots:{index:false,follow:false}};
@@ -38,6 +39,11 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
  const logo=matchingPilotLogo(store.logo);
  const theme=pilotTheme(store) as CSSProperties;
  const guestPath=pilotGuestPath(store.preview_hostname);
+ const eligible=owner&&store.id===RIDGE_STORE_ID&&Boolean(publicationToken());
+ const publication=eligible
+  ?await client.from("pilot_store_publications").select("snapshot").eq("store_id",store.id).maybeSingle():null;
+ const active=publication&&!publication.error?sanitizePublication(publication.data?.snapshot):null;
+ const selected=new Set(active?.products.map(p=>p.sku)??[]);
  return <div className={styles.pilotShell} style={theme}>
   <header className={styles.pilotHeader}>
    <div className={"container "+styles.headerInner}>
@@ -45,14 +51,14 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
      {logo?<Image unoptimized src={logo} width={192} height={96} alt={store.name} priority/>:<span>{store.name}</span>}
     </Link>
     <span className={styles.pilotBadge}>Private preview</span>
-    <PilotMenu owner={owner}/>
+    <PilotMenu owner={owner} publishing={Boolean(publication)}/>
    </div>
   </header>
   <main className={"container "+styles.workspace}>
   <p className={styles.pilotLabel}>HOSTED STOREFRONT · PRIVATE PILOT</p>
   <h1>Store setup</h1>
   <p className="notice">Private routing test for {store.preview_hostname}. Apex’s public domain is unchanged.</p>
-  {guestPath&&<p><Link href={guestPath}>Open guest preview</Link> (sample branding and products only)</p>}
+  {guestPath&&<p><a href={guestPath}>Open guest preview</a></p>}
   {stores.length>1&&<nav className="actions" aria-label="Your assigned stores">{stores.map(s=>
    <a key={s.preview_hostname} href={"?store="+encodeURIComponent(s.preview_hostname)} className="button secondary" aria-current={s.preview_hostname===store.preview_hostname?"page":undefined}>{s.name}</a>)}</nav>}
   {q.result&&<p role="status">{String(q.result).slice(0,180)}</p>}
@@ -81,6 +87,32 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
     <p className="notice">Platform share: {PLATFORM_FEE_BPS/100}% (policy only; no payments in this pilot).</p>
    </section>
   </div>
+  {publication&&<section className={styles.panel+" "+styles.publication} id="publishing" tabIndex={-1}>
+   <h2>Guest publishing</h2>
+   {publication.error?<p>Publishing is temporarily unavailable.</p>:<>
+    <p>{active?"Published in the protected guest preview.":"Not published. Guests see the sample storefront."}</p>
+    <p>Save branding first, then choose which products to show. Draft edits stay private until you publish again.</p>
+    <form action={changePilotPublication} key={JSON.stringify([...selected])} className="supplier-form">
+     <input type="hidden" name="store" value={store.preview_hostname}/>
+     <fieldset className={styles.controls}>
+      <legend>Products guests can see (up to {MAX_PUBLISHED_PRODUCTS})</legend>
+      {products.error?<p>Products could not be loaded.</p>:(products.data??[]).length?
+        (products.data??[]).map(p=><label className={styles.publishChoice} key={p.sku}>
+         <input type="checkbox" name="sku" value={p.sku} defaultChecked={selected.has(p.sku)}/> {p.title} ({p.sku})
+        </label>):<p>No draft products yet. You can publish branding alone.</p>}
+     </fieldset>
+     <input type="hidden" name="intent" value="publish"/>
+     <button type="submit" className="button primary" disabled={Boolean(products.error)}>
+      {active?"Update guest preview":"Publish to guest preview"}
+     </button>
+    </form>
+    {active&&<form action={changePilotPublication} className="supplier-form">
+     <input type="hidden" name="store" value={store.preview_hostname}/>
+     <input type="hidden" name="intent" value="unpublish"/>
+     <button type="submit" className="button secondary">Unpublish</button>
+    </form>}
+   </>}
+  </section>}
   <section className={styles.preview} id="storefront-preview" tabIndex={-1} aria-label="Private storefront preview">
    <header className={styles.hero}>
    <p>PRIVATE STOREFRONT PREVIEW</p>

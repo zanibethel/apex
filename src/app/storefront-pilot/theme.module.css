@@ -50,3 +50,8 @@
 .pilotFooter { border-top: 1px solid currentColor; padding-block: 1rem; }
 .pilotFooter > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .hero h1 { color: inherit; }
+
+.publication { margin-top: 1.25rem; }
+.publishChoice { display: flex; gap: .55rem; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.publishChoice input { width: 1.15rem; height: 1.15rem; flex: none; }
+.publication button:disabled { opacity: .6; cursor: not-allowed; }

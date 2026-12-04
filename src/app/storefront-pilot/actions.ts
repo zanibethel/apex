@@ -48,3 +48,31 @@ export async function uploadPilotProducts(data:FormData){
   .upsert(parsed.rows.map(row=>({...row,store_id:store.id})),{onConflict:"store_id,sku",ignoreDuplicates:true});
  return to(slug,error?"Products could not be imported.":"CSV imported. Existing SKUs were kept unchanged.");
 }
+
+import {makePublication,publicationToken,RIDGE_STORE_ID,MAX_PUBLISHED_PRODUCTS} from "@/lib/storefront-pilot/publication.mjs";
+
+export async function changePilotPublication(form:FormData){
+ const slug=value(form,"store"),intent=value(form,"intent"),store=await scopedStore(slug);
+ if(!publicationToken()||store?.id!==RIDGE_STORE_ID||!["publish","unpublish"].includes(intent))
+  return to(slug,"Publishing is not available for this store.");
+ if(intent==="unpublish"){
+  const {data,error}=await store.client.from("pilot_store_publications").delete().eq("store_id",store.id).select("store_id").maybeSingle();
+  return to(slug,error||!data?"No publication was removed.":"Your store was unpublished from the guest preview.");
+ }
+ const selected=[...new Set(form.getAll("sku"))];
+ if(selected.length>MAX_PUBLISHED_PRODUCTS||selected.some(s=>typeof s!=="string"||!/^[a-zA-Z0-9._-]{1,60}$/.test(s)))
+  return to(slug,"Choose up to 48 products.");
+ const [brand,products]=await Promise.all([
+  store.client.from("pilot_storefronts").select("name,tagline,accent,secondary,background,surface,logo").eq("id",store.id).single(),
+  selected.length?store.client.from("pilot_store_products").select("sku,title,description,price_cents").eq("store_id",store.id).in("sku",selected as string[]).order("title"):{data:[],error:null},
+ ]);
+ const snapshot=!brand.error&&!products.error&&brand.data?makePublication(brand.data,products.data??[],selected):null;
+ if(!snapshot)return to(slug,"Nothing was published. Save your branding and check your product selection.");
+ const table=store.client.from("pilot_store_publications");
+ const {data:previous,error:readError}=await table.select("store_id").eq("store_id",store.id).maybeSingle();
+ if(readError)return to(slug,"Nothing was published. Please try again.");
+ const result=previous
+  ?await table.update({snapshot,published_at:new Date().toISOString()}).eq("store_id",store.id).select("store_id").maybeSingle()
+  :await table.insert({store_id:store.id,snapshot}).select("store_id").maybeSingle();
+ return to(slug,result.error||!result.data?"Only the store owner can publish this preview.":"Branding and selected products published to the protected guest preview.");
+}
