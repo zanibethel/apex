@@ -5,8 +5,21 @@ export function pilotEnabled(env=process.env){
  return env.APEX_SHARED_STOREFRONT_PILOT==="true" && env.VERCEL_ENV!=="production";
 }
 export const PILOT_PATH="/storefront-pilot";
+export const RIDGE_PILOT_HOST="ridge-and-trail.test";
+export const RIDGE_GUEST_PATH="/ridgeandtrail";
+
+export function pilotGuestPath(input){
+ return previewHostname(input)===RIDGE_PILOT_HOST?RIDGE_GUEST_PATH:null;
+}
+
+export function pilotTheme(input){
+ const p=paletteFor(input);
+ return Object.fromEntries(Object.entries({bg:p.background,surface:p.surface,accent:p.accent,secondary:p.secondary}).flatMap(([role,color])=>[
+  ["--pilot-"+role,color],["--pilot-"+role+"-ink",themeInk(color)],
+ ]));
+}
 export function isPilotChromeRoute(pathname,enabled){
- return enabled===true && (pathname===PILOT_PATH||pathname===PILOT_PATH+"/");
+ return enabled===true && [PILOT_PATH,PILOT_PATH+"/",RIDGE_GUEST_PATH,RIDGE_GUEST_PATH+"/"].includes(pathname);
 }
 export function pilotStoreUrl(input){
  const host=previewHostname(input);

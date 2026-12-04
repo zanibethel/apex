@@ -1,0 +1,34 @@
+/* No overrides apply to stores using the original Apex theme. */
+body[data-apex-palette="custom"] .site-header {
+ background: var(--apex-brand-primary); color: var(--apex-brand-primary-ink);
+}
+body[data-apex-palette="custom"] .site-header :is(.demo-chip,.apex-menu-toggle,.apex-cart-toggle) {
+ color: var(--apex-brand-primary-ink); background: transparent; border-color: currentColor;
+}
+body[data-apex-palette="custom"] .apex-menu-panel {
+ background: var(--apex-brand-surface); color: var(--apex-brand-surface-ink); border-color: currentColor;
+}
+body[data-apex-palette="custom"] .apex-menu-panel :is(a,button) { color: inherit; }
+body[data-apex-palette="custom"] .apex-menu-panel :is(a,button):hover { text-decoration: underline; }
+body[data-apex-palette="custom"]:has(:is(.apex-home,.apex-branded-catalog,.apex-product-detail-view)) {
+ background: var(--apex-brand-background); color: var(--apex-brand-background-ink);
+}
+body[data-apex-palette="custom"] :is(.apex-brand-hero,.apex-brand-features,.site-footer) {
+ background: var(--apex-brand-background); color: var(--apex-brand-background-ink);
+}
+body[data-apex-palette="custom"] :is(.apex-home,.apex-branded-catalog,.apex-product-detail-view)
+ :is(.eyebrow,.lead,.notice,.back,.apex-approved-meta,.apex-approved-price,.apex-approved-details-link,.card-number,.bottom-message a,.apex-hero-copy h1 span,.feature-card p) { color: inherit; }
+body[data-apex-palette="custom"] :is(.apex-home,.apex-branded-catalog,.apex-product-detail-view)
+ :is(.feature-card,.catalog-card,.apex-approved-item,.apex-product-detail-card,.apex-approved-body) {
+ background: var(--apex-brand-surface); color: var(--apex-brand-surface-ink);
+}
+body[data-apex-palette="custom"] :is(.apex-home,.apex-branded-catalog,.apex-product-detail-view) .button.primary,
+body[data-apex-palette="custom"] .apex-assistant-toggle {
+ background: var(--apex-brand-secondary); color: var(--apex-brand-secondary-ink); border-color: currentColor;
+}
+body[data-apex-palette="custom"] .apex-hero-triangle {
+ color: var(--apex-brand-primary); text-shadow: none;
+}
+body[data-apex-palette="custom"] .apex-hero-ring {
+ border-color: var(--apex-brand-primary); box-shadow: none;
+}

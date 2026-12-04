@@ -49,3 +49,4 @@
 .pilotShell :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .pilotFooter { border-top: 1px solid currentColor; padding-block: 1rem; }
 .pilotFooter > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.hero h1 { color: inherit; }

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { signOutAccount } from "@/app/account/sign-out/actions";
 
-export function AccountMenu({ signedIn, admin, supplier }: { signedIn: boolean; admin: boolean; supplier: boolean }) {
+export function AccountMenu({ signedIn, admin, supplier, branding=false }: { signedIn: boolean; admin: boolean; supplier: boolean; branding?: boolean }) {
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -34,6 +34,7 @@ export function AccountMenu({ signedIn, admin, supplier }: { signedIn: boolean; 
       <Link href="/#approach" onClick={() => setOpen(false)}>Approach</Link>
       {signedIn && <Link href="/account/profile" onClick={() => setOpen(false)}>My profile</Link>}
       {admin && <Link href="/admin" onClick={() => setOpen(false)}>Admin dashboard</Link>}
+      {admin && branding && <Link href="/admin/branding" onClick={() => setOpen(false)}>Branding</Link>}
       {supplier && <Link href="/supplier" onClick={() => setOpen(false)}>Supplier workspace</Link>}
       {signedIn ? <form action={signOutAccount}><button type="submit" className="apex-menu-signout">Sign out</button></form> : <><Link href="/account/sign-in" onClick={() => setOpen(false)}>Account sign in</Link><Link href="/account/sign-up" onClick={() => setOpen(false)}>Create account</Link></>}
     </div>}

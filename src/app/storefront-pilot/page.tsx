@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {pilotIdentity} from "@/lib/storefront-pilot/server";
-import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,themeInk,pilotStoreUrl,matchingPilotLogo} from "@/lib/storefront-pilot/settings.mjs";
+import {pilotEnabled,PLATFORM_FEE_BPS,previewHostname,paletteFor,pilotTheme,pilotStoreUrl,matchingPilotLogo,pilotGuestPath} from "@/lib/storefront-pilot/settings.mjs";
 import {savePilotBrand,uploadPilotProducts} from "./actions";
 
 export const dynamic="force-dynamic";
@@ -36,12 +36,8 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
  const owner=membership?.role==="owner";
  const palette=paletteFor(store);
  const logo=matchingPilotLogo(store.logo);
- const theme={
-  "--pilot-bg":palette.background,"--pilot-bg-ink":themeInk(palette.background),
-  "--pilot-surface":palette.surface,"--pilot-surface-ink":themeInk(palette.surface),
-  "--pilot-accent":palette.accent,"--pilot-accent-ink":themeInk(palette.accent),
-  "--pilot-secondary":palette.secondary,"--pilot-secondary-ink":themeInk(palette.secondary),
- } as CSSProperties;
+ const theme=pilotTheme(store) as CSSProperties;
+ const guestPath=pilotGuestPath(store.preview_hostname);
  return <div className={styles.pilotShell} style={theme}>
   <header className={styles.pilotHeader}>
    <div className={"container "+styles.headerInner}>
@@ -56,6 +52,7 @@ export default async function StorefrontPilot({searchParams}:{searchParams:Promi
   <p className={styles.pilotLabel}>HOSTED STOREFRONT · PRIVATE PILOT</p>
   <h1>Store setup</h1>
   <p className="notice">Private routing test for {store.preview_hostname}. Apex’s public domain is unchanged.</p>
+  {guestPath&&<p><Link href={guestPath}>Open guest preview</Link> (sample branding and products only)</p>}
   {stores.length>1&&<nav className="actions" aria-label="Your assigned stores">{stores.map(s=>
    <a key={s.preview_hostname} href={"?store="+encodeURIComponent(s.preview_hostname)} className="button secondary" aria-current={s.preview_hostname===store.preview_hostname?"page":undefined}>{s.name}</a>)}</nav>}
   {q.result&&<p role="status">{String(q.result).slice(0,180)}</p>}

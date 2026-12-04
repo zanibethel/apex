@@ -75,3 +75,17 @@ test("only saved raster logo data can be rendered in the header",()=>{
   assert.equal(matchingPilotLogo(logo),null);
  }
 });
+
+test("only Ridge & Trail resolves to the guest preview path",async()=>{
+ const {pilotGuestPath,RIDGE_GUEST_PATH,pilotTheme}=await import("../src/lib/storefront-pilot/settings.mjs");
+ assert.equal(pilotGuestPath("RIDGE-AND-TRAIL.test"),RIDGE_GUEST_PATH);
+ for(const other of ["harbor-notes.test","apexanabolics.co","ridgeandtrail","https://ridge-and-trail.test",undefined]){
+  assert.equal(pilotGuestPath(other),null);
+ }
+ for(const enabled of [true,false]){
+  assert.equal(isPilotChromeRoute(RIDGE_GUEST_PATH,enabled),enabled);
+  assert.equal(isPilotChromeRoute(RIDGE_GUEST_PATH+"/",enabled),enabled);
+  assert.equal(isPilotChromeRoute(RIDGE_GUEST_PATH+"/admin",enabled),false);
+ }
+ assert.equal(pilotTheme(THEME_PRESETS.Woodland)["--pilot-bg"],THEME_PRESETS.Woodland.background);
+});

@@ -10,3 +10,5 @@ Apex stays on its current domain and codebase. This private, opt-in preview reus
 `verify_hosted_storefront.sql` is a disposable-only test fixture. Do not run fake Auth inserts in the hosted database.
 
 For four-color themes, apply `hosted_storefront_colors.sql` after the base pilot schema and before deploying its preview. Existing accents stay intact; new roles default to Woodland. Verify an owner can save all four colors only within their own pilot store. In Branding, choose Woodland, Desert, or Alpine Night, or edit any color; then select **Save branding**. The Ridge & Trail sample PNG can be downloaded and uploaded through the logo field.
+
+In the same preview, open `/ridgeandtrail` to see the shopper layout without signing into Apex (Vercel preview protection may still require Vercel sign-in). This path uses only built-in Ridge & Trail demo branding and products: no private store records, owner uploads, or Apex catalog items are published. Use **Store owner setup** to return to the supplier-protected preview. Paths are intentionally explicit at this stage; no public domain or arbitrary slug is accepted.

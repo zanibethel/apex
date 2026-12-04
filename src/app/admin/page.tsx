@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createSupplierServerClient } from "@/lib/supabase/server";
 import { isVerifiedPlatformAdmin } from "@/lib/auth/admin-access";
+import {brandScope} from "@/lib/branding/settings.mjs";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,7 @@ export default async function AdminDashboard() {
     <h1 style={{ fontSize: "clamp(2rem, 7vw, 3.5rem)", lineHeight: 1.1, overflowWrap: "anywhere" }}>CONTROL ROOM</h1>
     <p className="notice">Manage your storefront and supplier operations. Customer checkout is currently unavailable.</p>
     <section aria-label="Admin tools" className="apex-admin-grid">
+      {brandScope()&&<Link href="/admin/branding" className="apex-admin-card"><span className="apex-admin-icon" aria-hidden="true">◈</span><span><strong>Branding</strong><small>Manage the Apex logo and color scheme.</small></span><span className="apex-admin-arrow" aria-hidden="true">→</span></Link>}
       {dashboardLinks.map(item => <Link key={item.href} href={item.href} className="apex-admin-card">
         <span className="apex-admin-icon" aria-hidden="true">{item.icon}</span>
         <span><strong>{item.title}</strong><small>{item.description}</small></span>
