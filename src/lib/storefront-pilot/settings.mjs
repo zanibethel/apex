@@ -19,7 +19,7 @@ export function pilotTheme(input){
  ]));
 }
 export function isPilotChromeRoute(pathname,enabled){
- return enabled===true && [PILOT_PATH,PILOT_PATH+"/",RIDGE_GUEST_PATH,RIDGE_GUEST_PATH+"/"].includes(pathname);
+ return enabled===true && [PILOT_PATH,PILOT_PATH+"/",RIDGE_GUEST_PATH,RIDGE_GUEST_PATH+"/",RIDGE_GUEST_PATH+"/checkout",RIDGE_GUEST_PATH+"/checkout/",RIDGE_GUEST_PATH+"/button-demo",RIDGE_GUEST_PATH+"/button-demo/"].includes(pathname);
 }
 export function pilotStoreUrl(input){
  const host=previewHostname(input);
