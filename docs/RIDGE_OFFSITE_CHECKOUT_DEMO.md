@@ -43,3 +43,22 @@ flags are off or the deployment is production.
    10% once, processing/network fees separately, refunds, and payout reconciliation.
    Live payment, payout, download fulfillment, merchant onboarding, and public API
    are separate releases.
+
+## RaiseHub-style on-page Stripe option
+
+Preview **On-page only**, **Hosted only**, or **Both card layouts** for a
+seller with Stripe enabled. The buyer can select one checkout experience.
+These are two presentations of Stripe, not different payment processors.
+The buy button on another website opens the Cooperative checkout; the
+on-page option here is not a payment form embedded into arbitrary websites.
+The demo card panel is a non-interactive layout example and accepts no data.
+
+The reference is [RaiseHub #195](https://github.com/zanibethel/raisehub/pull/195):
+Checkout Sessions with `ui_mode=elements`, Stripe's Payment Element, and
+server-verified fulfillment. For Cooperative's real integration, create a
+test Checkout Session in the selected merchant's connected Stripe account,
+use that Stripe account context in the client, and reconcile the session,
+fee and payment server-side before releasing fulfillment. Keep hosted
+Checkout as an explicit option; only offer a fallback if the original
+attempt is known unusable, never while its status is unknown. No RaiseHub
+keys, webhook, or merchant account are shared with this pilot.

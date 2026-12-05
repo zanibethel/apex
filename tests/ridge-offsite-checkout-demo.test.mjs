@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
  DEMO_PRODUCT,STOREFRONT_ORIGIN,applyFixtureEvidence,checkoutPath,feePreview,fixtureEvidence,makeBuyButton,
- paymentOptions,sandboxCheckoutEnabled,startDemoOrder
+ paymentOptions,sandboxCheckoutEnabled,startDemoOrder,stripePresentations
 } from "../src/lib/storefront-pilot/test-checkout.mjs";
 import {isPilotChromeRoute} from "../src/lib/storefront-pilot/settings.mjs";
 
@@ -60,4 +60,24 @@ test("10% once, integer rounding conserves the gross, pending and expired don't 
    assert.throws(()=>applyFixtureEvidence(order,{...receipt,...mismatch}));
   }
  }
+});
+
+test("on-page and hosted card checkout are layouts of one Stripe payment rail",()=>{
+ assert.deepEqual(stripePresentations("embedded"),["embedded"]);
+ assert.deepEqual(stripePresentations("hosted"),["hosted"]);
+ assert.deepEqual(stripePresentations("both"),["embedded","hosted"]);
+ assert.deepEqual(stripePresentations("constructor"),[]);
+ assert.equal(checkoutPath("buy-button","stripe","embedded"),"/ridgeandtrail/checkout?source=buy-button&methods=stripe&card=embedded");
+ const input={id,mode:"both",source:"buy-button",provider:"stripe"};
+ assert.throws(()=>startDemoOrder({...input,cardLayout:"embedded",presentation:"hosted"}));
+ assert.throws(()=>startDemoOrder({...input,mode:"btcpay",presentation:"embedded"}));
+ assert.throws(()=>startDemoOrder({...input,provider:"btcpay",presentation:"embedded"}));
+ const embedded=startDemoOrder({...input,cardLayout:"embedded",presentation:"embedded"});
+ const hosted=startDemoOrder({...input,cardLayout:"hosted",presentation:"hosted"});
+ assert.equal(embedded.provider,"stripe");
+ assert.equal(embedded.presentation,"embedded");
+ assert.equal(hosted.presentation,"hosted");
+ assert.equal(embedded.platformCents,hosted.platformCents);
+ assert.equal(applyFixtureEvidence(embedded,fixtureEvidence(embedded,"pending")).fulfillment,"not_ready");
+ assert.equal(applyFixtureEvidence(embedded,fixtureEvidence(embedded,"settled")).fulfillment,"seller_ready");
 });

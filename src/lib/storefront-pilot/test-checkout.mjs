@@ -6,6 +6,8 @@ export const DEMO_PRODUCT = Object.freeze({
 });
 export const DEMO_STORE = "ridge-and-trail.test";
 export const DEFAULT_PAYMENT_MODE = "both";
+export const DEFAULT_CARD_LAYOUT = "both";
+const cardLayouts=Object.freeze({embedded:Object.freeze(["embedded"]),hosted:Object.freeze(["hosted"]),both:Object.freeze(["embedded","hosted"])});
 export const STOREFRONT_ORIGIN = "https://stores.cooperative.chat";
 const modes = Object.freeze({stripe:Object.freeze(["stripe"]),btcpay:Object.freeze(["btcpay"]),both:Object.freeze(["stripe","btcpay"])});
 const usd = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
@@ -19,12 +21,16 @@ export function sandboxCheckoutEnabled(env=process.env) {
 export function paymentOptions(mode) {
  return Object.hasOwn(modes,mode)?modes[mode]:[];
 }
+/** @param {string} setting @returns {readonly string[]} */
+export function stripePresentations(setting) {
+ return Object.hasOwn(cardLayouts,setting)?cardLayouts[setting]:[];
+}
 export function displayUsd(cents) {
  return usd.format(cents / 100);
 }
-export function checkoutPath(channel="storefront", mode=DEFAULT_PAYMENT_MODE) {
- if(!["storefront","buy-button"].includes(channel)||!paymentOptions(mode).length)throw new Error("Invalid demo checkout options.");
- return RIDGE_GUEST_PATH+"/checkout?source="+channel+"&methods="+mode;
+export function checkoutPath(channel="storefront", mode=DEFAULT_PAYMENT_MODE, cardLayout=DEFAULT_CARD_LAYOUT) {
+ if(!["storefront","buy-button"].includes(channel)||!paymentOptions(mode).length||!stripePresentations(cardLayout).length)throw new Error("Invalid demo checkout options.");
+ return RIDGE_GUEST_PATH+"/checkout?source="+channel+"&methods="+mode+(cardLayout===DEFAULT_CARD_LAYOUT?"":"&card="+cardLayout);
 }
 export function makeBuyButton(env=process.env) {
  const host = env.VERCEL_BRANCH_URL ?? env.VERCEL_URL;
@@ -39,11 +45,12 @@ export function feePreview(amount) {
  const platform = Math.floor(amount*PLATFORM_FEE_BPS/10_000);
  return {grossCents:amount, platformCents:platform, sellerCents:amount-platform};
 }
-export function startDemoOrder({id,mode,source,provider}) {
+export function startDemoOrder({id,mode,source,provider,cardLayout=DEFAULT_CARD_LAYOUT,presentation=provider==="stripe"?"hosted":null}) {
  if(typeof id!=="string" || !/^[a-f0-9-]{36}$/i.test(id) || !["storefront","buy-button"].includes(source) ||
-  !paymentOptions(mode).includes(provider))throw new Error("That test payment method is not offered.");
+  !paymentOptions(mode).includes(provider)||!stripePresentations(cardLayout).length||
+  (provider==="stripe"?(typeof presentation!=="string"||!stripePresentations(cardLayout).includes(presentation)):presentation!==null))throw new Error("That test payment method is not offered.");
  return {
-  id, store:DEMO_STORE, productId:DEMO_PRODUCT.id, source, provider, currency:DEMO_PRODUCT.currency,
+  id, store:DEMO_STORE, productId:DEMO_PRODUCT.id, source, provider, presentation, currency:DEMO_PRODUCT.currency,
   ...feePreview(DEMO_PRODUCT.amountCents), status:"awaiting_payment",
   fulfillment:"not_ready", simulated:true
  };

@@ -13,3 +13,8 @@
 .figures div { display:flex; justify-content:space-between; align-items:center; gap:.8rem; border-bottom:1px solid #d7ded8; }
 .figures dd { margin:0; font-weight:700; }
 .code { margin:0; padding:.8rem; overflow:auto; background:#f3f1e7; color:inherit; border-radius:.5rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+.stripeExample { display:grid; gap:.5rem; border:1px solid #adc1b8; padding:.8rem; border-radius:.55rem; }
+.cardPlaceholder { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem; color:#38554a; }
+.cardPlaceholder span { padding:.5rem; background:#eef2ef; border:1px solid #c3d1ca; border-radius:.3rem; }
+.cardPlaceholder span:first-child { grid-column:1/-1; }
