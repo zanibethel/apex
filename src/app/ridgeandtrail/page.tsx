@@ -6,6 +6,7 @@ import {pilotEnabled,pilotStoreUrl,pilotTheme,RIDGE_GUEST_PATH,RIDGE_PILOT_HOST,
 import {getRidgePublication} from "@/lib/storefront-pilot/server";
 import {PilotCatalog} from "../storefront-pilot/pilot-catalog";
 import styles from "../storefront-pilot/theme.module.css";
+import {checkoutPath,DEMO_PRODUCT,displayUsd,sandboxCheckoutEnabled} from "@/lib/storefront-pilot/test-checkout.mjs";
 
 export const dynamic="force-dynamic";
 export const metadata={title:"Ridge & Trail | Storefront Preview",robots:{index:false,follow:false}};
@@ -42,6 +43,13 @@ export default async function RidgeAndTrailGuest(){
     <p>{published?"Selected by the store owner for this protected preview.":"This preview uses fictional products."} Checkout is disabled.</p>
     <PilotCatalog products={published?.products??sampleProducts}/>
    </section>
+   {sandboxCheckoutEnabled()&&<section className={styles.preview} aria-label="Test digital product">
+    <p className={styles.pilotLabel}>CHECKOUT SIMULATION · NO MONEY MOVES</p>
+    <h2>{DEMO_PRODUCT.name}</h2>
+    <p>{DEMO_PRODUCT.description} <strong>{displayUsd(DEMO_PRODUCT.amountCents)}</strong></p>
+    <p><Link href={checkoutPath()}>Try the test checkout</Link></p>
+    <p><Link href="/ridgeandtrail/button-demo">See the off-site buy button</Link></p>
+   </section>}
   </main>
   <footer className={styles.pilotFooter}><div className="container">
    <span>{name} · Protected preview</span>
