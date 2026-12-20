@@ -46,8 +46,9 @@ test("report escapes untrusted PR and issue titles, but never fabricates spendin
 test("weekly cron uses independent protected endpoint and a single owner",()=>{
  const src=readFileSync("src/app/api/cron/weekly-owner-progress/route.ts","utf8");
  const config=JSON.parse(readFileSync("vercel.json","utf8"));
- assert.ok(config.crons.some(c=>c.path==="/api/cron/daily-supplier-reports"));
- assert.ok(config.crons.some(c=>c.path==="/api/cron/weekly-owner-progress"&&c.schedule==="0 14 * * 5"));
+ assert.ok(!config.crons.some(c=>c.path==="/api/cron/daily-supplier-reports"));
+ assert.ok(!config.crons.some(c=>c.path==="/api/cron/weekly-owner-progress"));
+ assert.ok(config.crons.some(c=>c.path==="/api/cron/owner-mail-alerts"&&c.schedule==="15 16 * * *"));
  assert.match(src,/process\.env\.CRON_SECRET/);
  assert.match(src,/request\.headers\.get\("authorization"\)/);
  assert.match(src,/process\.env\.APEX_OWNER_PROGRESS_EMAIL/);
